@@ -74,31 +74,3 @@ src/
 Pokemon data, artwork, and sprites are provided by PokeAPI: https://pokeapi.co/
 
 Animated sprite sources integrated by the app include Showdown, Generation V, Generation VII, Let's Go Pikachu/Eevee, and Generation IX Champions assets where available. Not every Pokemon has every animated variant, so the app falls back gracefully to official artwork or static sprites.
-
-## GitHub push steps
-
-```bash
-git init
-git add .
-git commit -m "feat: living pokedex"
-git branch -M main
-git remote add origin <your-repository-url>
-git push -u origin main
-```
-
-## Deployment
-
-### Vercel
-
-1. Push the project to GitHub.
-2. Import the repository in Vercel.
-3. Use the default Vite settings.
-4. Deploy.
-
-### Netlify
-
-1. Push the project to GitHub.
-2. Create a new site from the repository.
-3. Set the build command to `npm run build`.
-4. Set the publish directory to `dist`.
-5. Deploy.
