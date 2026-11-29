@@ -1,0 +1,265 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-night-950 font-body text-slate-100 antialiased;
+  }
+
+  ::selection {
+    @apply bg-dex-red/40 text-white;
+  }
+}
+
+@layer components {
+  .pokeball-loader {
+    @apply relative h-16 w-16 rounded-full border-4 border-white/80 bg-white;
+    background-image: linear-gradient(to bottom, #ff4d5e 0 48%, #0a0f1e 48% 52%, #ffffff 52% 100%);
+    animation: pokeball-spin 1.1s linear infinite;
+  }
+
+  .pokeball-loader::after {
+    content: '';
+    @apply absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-night-900;
+  }
+
+  .pokeball-static {
+    @apply relative inline-block h-8 w-8 rounded-full border-2 border-white/80 bg-white;
+    background-image: linear-gradient(to bottom, #ff4d5e 0 48%, #0a0f1e 48% 52%, #ffffff 52% 100%);
+  }
+
+  .pokeball-static::after {
+    content: '';
+    @apply absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-night-900;
+  }
+
+  .pokeball-error {
+    background-image: linear-gradient(to bottom, #ef4444 0 48%, #0a0f1e 48% 52%, #ffffff 52% 100%);
+  }
+
+  .pokemon-float {
+    animation: pokemon-float 5s ease-in-out infinite;
+  }
+
+  .retro-sprite {
+    image-rendering: pixelated;
+    filter: saturate(1.1) contrast(1.05);
+  }
+}
+
+@layer utilities {
+  .ambience-fire {
+    background:
+      radial-gradient(circle at 20% 80%, rgba(249, 115, 22, 0.25), transparent 45%),
+      radial-gradient(circle at 80% 20%, rgba(239, 68, 68, 0.2), transparent 45%);
+    animation: ambience-pulse 6s ease-in-out infinite;
+  }
+
+  .ambience-water {
+    background:
+      radial-gradient(circle at 25% 75%, rgba(56, 189, 248, 0.25), transparent 45%),
+      radial-gradient(circle at 75% 25%, rgba(59, 130, 246, 0.2), transparent 45%);
+    animation: ambience-pulse 7s ease-in-out infinite;
+  }
+
+  .ambience-electric {
+    background:
+      radial-gradient(circle at 30% 30%, rgba(250, 204, 21, 0.25), transparent 45%),
+      radial-gradient(circle at 70% 70%, rgba(245, 158, 11, 0.2), transparent 45%);
+    animation: ambience-pulse 4.5s ease-in-out infinite;
+  }
+
+  .ambience-grass {
+    background:
+      radial-gradient(circle at 25% 70%, rgba(16, 185, 129, 0.25), transparent 45%),
+      radial-gradient(circle at 75% 30%, rgba(20, 184, 166, 0.2), transparent 45%);
+    animation: ambience-pulse 7s ease-in-out infinite;
+  }
+
+  .ambience-ice,
+  .ambience-flying,
+  .ambience-dragon,
+  .ambience-fairy,
+  .ambience-psychic,
+  .ambience-ghost,
+  .ambience-normal {
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.12), transparent 45%),
+      radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.08), transparent 45%);
+    animation: ambience-pulse 8s ease-in-out infinite;
+  }
+
+  .effect-fire {
+    background: radial-gradient(circle at 50% 85%, rgba(249, 115, 22, 0.25), transparent 55%);
+  }
+
+  .effect-charizard {
+    background:
+      radial-gradient(circle at 65% 75%, rgba(255, 120, 40, 0.3), transparent 50%),
+      radial-gradient(circle at 35% 80%, rgba(255, 80, 30, 0.2), transparent 55%);
+  }
+
+  .effect-water {
+    background: radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.25), transparent 55%);
+  }
+
+  .effect-electric {
+    background: radial-gradient(circle at 50% 75%, rgba(250, 204, 21, 0.28), transparent 55%);
+  }
+
+  .effect-grass {
+    background: radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.25), transparent 55%);
+  }
+
+  .effect-ghost {
+    background: radial-gradient(circle at 50% 60%, rgba(139, 92, 246, 0.25), transparent 55%);
+  }
+
+  .effect-fairy {
+    background: radial-gradient(circle at 50% 70%, rgba(244, 114, 182, 0.22), transparent 55%);
+  }
+
+  .effect-dragon {
+    background: radial-gradient(circle at 50% 70%, rgba(99, 102, 241, 0.25), transparent 55%);
+  }
+
+  .effect-dragonite {
+    background:
+      radial-gradient(circle at 40% 60%, rgba(129, 140, 248, 0.25), transparent 50%),
+      radial-gradient(circle at 65% 75%, rgba(56, 189, 248, 0.2), transparent 55%);
+  }
+
+  .effect-psychic {
+    background: radial-gradient(circle at 50% 60%, rgba(236, 72, 153, 0.25), transparent 55%);
+  }
+
+  .effect-flying {
+    background: radial-gradient(circle at 50% 70%, rgba(129, 140, 248, 0.22), transparent 55%);
+  }
+
+  .particle-ember,
+  .particle-bubble,
+  .particle-spark,
+  .particle-leaf,
+  .particle-shadow,
+  .particle-glow,
+  .particle-wind,
+  .particle-ring {
+    @apply block h-2 w-2 rounded-full opacity-70;
+    animation: particle-rise 4s ease-in-out infinite;
+  }
+
+  .particle-ember {
+    background: #fb923c;
+    box-shadow: 0 0 12px rgba(251, 146, 60, 0.9);
+  }
+
+  .particle-bubble {
+    background: rgba(125, 211, 252, 0.9);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+  }
+
+  .particle-spark {
+    background: #fde047;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.9);
+  }
+
+  .particle-leaf {
+    background: #34d399;
+    border-radius: 60% 40% 60% 40%;
+  }
+
+  .particle-shadow {
+    background: rgba(139, 92, 246, 0.8);
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.8);
+  }
+
+  .particle-glow {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+  }
+
+  .particle-wind {
+    background: rgba(165, 180, 252, 0.85);
+    box-shadow: 0 0 12px rgba(129, 140, 248, 0.8);
+  }
+
+  .particle-ring {
+    background: rgba(244, 114, 182, 0.8);
+    box-shadow: 0 0 14px rgba(236, 72, 153, 0.8);
+  }
+}
+
+@keyframes pokeball-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pokemon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes ambience-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes particle-rise {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-70px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-float,
+  .pokeball-loader,
+  .ambience-fire,
+  .ambience-water,
+  .ambience-electric,
+  .ambience-grass,
+  .ambience-ice,
+  .ambience-flying,
+  .ambience-dragon,
+  .ambience-fairy,
+  .ambience-psychic,
+  .ambience-ghost,
+  .ambience-normal,
+  .particle-ember,
+  .particle-bubble,
+  .particle-spark,
+  .particle-leaf,
+  .particle-shadow,
+  .particle-glow,
+  .particle-wind,
+  .particle-ring {
+    animation: none !important;
+  }
+}
