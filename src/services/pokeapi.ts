@@ -39,8 +39,12 @@ interface PokemonListResponse {
   count: number
   results: NamedApiResource[]
 }
+export interface PokemonListEntry extends NamedApiResource {
+  id: number
+}
 
-export async function fetchAllPokemon(): Promise<NamedApiResource[]> {
+export async function fetchAllPokemon(): Promise<PokemonListEntry[]> {
+
   const data = await getJson<PokemonListResponse>(`${API}/pokemon?limit=100000&offset=0`)
   const seen = new Set<number>()
 
@@ -73,15 +77,6 @@ export async function fetchTypePokemonIds(typeName: string): Promise<number[]> {
   )
   return data.pokemon
     .map((entry) => idFromUrl(entry.pokemon.url))
-    .filter((id) => id >= 1 && id <= MAX_DEX_ID)
-}
-
-export async function fetchGenerationPokemonIds(generation: number): Promise<number[]> {
-  const data = await getJson<{ pokemon_species: NamedApiResource[] }>(
-    `${API}/generation/${generation}`
-  )
-  return data.pokemon_species
-    .map((entry) => idFromUrl(entry.url))
     .filter((id) => id >= 1 && id <= MAX_DEX_ID)
 }
 

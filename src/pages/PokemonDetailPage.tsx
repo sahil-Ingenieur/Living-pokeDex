@@ -21,7 +21,6 @@ import {
   formatHeight,
   formatWeight
 } from '../services/pokeapi'
-import { getTypeTheme } from '../utils/typeTheme'
 
 export function PokemonDetailPage() {
   const { id } = useParams()
@@ -80,9 +79,6 @@ export function PokemonDetailPage() {
       </main>
     )
   }
-
-  const primaryType = pokemon.types[0] ?? 'normal'
-  const theme = getTypeTheme(primaryType)
   const flavor = speciesQuery.data?.flavor_text_entries.find(
     (entry) => entry.language.name === 'en'
   )

@@ -2,23 +2,16 @@ import { useMemo, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
   fetchAllPokemon,
-  fetchGenerationPokemonIds,
   fetchSummaries,
   fetchSummariesLimited,
   fetchTypePokemonIds
 } from '../services/pokeapi'
-import type { PokemonSummary, SortKey } from '../types/pokemon'
+import type { SortKey } from '../types/pokemon'
 import { GENERATIONS } from '../utils/typeTheme'
 import { useDebounce } from './useDebounce'
 
 const PAGE_SIZE = 24
 const STAT_SORT_LIMIT = 300
-
-interface PokemonListEntry {
-  id: number
-  name: string
-  url: string
-}
 
 export interface BrowseFilters {
   search: string
@@ -34,6 +27,8 @@ export function usePokemonBrowse() {
   const [sort, setSort] = useState<SortKey>('number')
   const debouncedSearch = useDebounce(search)
 
+  const isStatSort = sort === 'height' || sort === 'weight' || sort === 'statTotal'
+
   const allPokemonQuery = useQuery({
     queryKey: ['all-pokemon'],
     queryFn: fetchAllPokemon,
@@ -47,10 +42,7 @@ export function usePokemonBrowse() {
     staleTime: Number.POSITIVE_INFINITY
   })
 
-  const allPokemon = useMemo<PokemonListEntry[]>(
-    () => (allPokemonQuery.data ?? []).map((entry) => ({ ...entry })),
-    [allPokemonQuery.data]
-  )
+  const allPokemon = useMemo(() => allPokemonQuery.data ?? [], [allPokemonQuery.data])
 
   const filteredIds = useMemo(() => {
     let entries = allPokemon
@@ -84,16 +76,17 @@ export function usePokemonBrowse() {
   }, [allPokemon, type, typeQuery.data, generation, debouncedSearch])
 
   const canUseStatSort = filteredIds.length > 0 && filteredIds.length <= STAT_SORT_LIMIT
+  const statSortActive = isStatSort && canUseStatSort
 
   const statSortQuery = useQuery({
-    queryKey: ['stat-sort', sort, filteredIds],
+    queryKey: ['stat-sort', filteredIds],
     queryFn: () => fetchSummariesLimited(filteredIds),
-    enabled: sort === 'height' || sort === 'weight' || sort === 'statTotal',
+    enabled: statSortActive,
     staleTime: 1000 * 60 * 30
   })
 
   const sortedIds = useMemo(() => {
-    if (sort === 'height' || sort === 'weight' || sort === 'statTotal') {
+    if (isStatSort) {
       if (!canUseStatSort || !statSortQuery.data) return filteredIds
       const summaries = [...statSortQuery.data]
       summaries.sort((a, b) => {
@@ -114,10 +107,12 @@ export function usePokemonBrowse() {
     }
 
     return filteredIds
-  }, [sort, canUseStatSort, statSortQuery.data, filteredIds, allPokemon])
+  }, [sort, isStatSort, canUseStatSort, statSortQuery.data, filteredIds, allPokemon])
+
+  const waitingOnStatSort = statSortActive && statSortQuery.isLoading
 
   const pokemonQuery = useInfiniteQuery({
-    queryKey: ['pokemon-page', sortedIds, sort],
+    queryKey: ['pokemon-page', sortedIds],
     queryFn: ({ pageParam }) => {
       const start = pageParam as number
       const ids = sortedIds.slice(start, start + PAGE_SIZE)
@@ -129,7 +124,7 @@ export function usePokemonBrowse() {
     initialPageParam: 0,
     getNextPageParam: (lastPage) =>
       lastPage.nextOffset < sortedIds.length ? lastPage.nextOffset : undefined,
-    enabled: sortedIds.length > 0,
+    enabled: sortedIds.length > 0 && !waitingOnStatSort,
     staleTime: 1000 * 60 * 30
   })
 
@@ -157,18 +152,20 @@ export function usePokemonBrowse() {
     hasNextPage: pokemonQuery.hasNextPage,
     fetchNextPage: pokemonQuery.fetchNextPage,
     isFetchingNextPage: pokemonQuery.isFetchingNextPage,
-    isLoading: allPokemonQuery.isLoading || pokemonQuery.isLoading,
-    isError: allPokemonQuery.isError || pokemonQuery.isError,
-    error: allPokemonQuery.error ?? pokemonQuery.error,
+    isLoading:
+      allPokemonQuery.isLoading ||
+      typeQuery.isLoading ||
+      waitingOnStatSort ||
+      pokemonQuery.isLoading,
+    isError: allPokemonQuery.isError || typeQuery.isError || pokemonQuery.isError,
+    error: allPokemonQuery.error ?? typeQuery.error ?? pokemonQuery.error,
     refetch: () => {
-      allPokemonQuery.refetch()
-      pokemonQuery.refetch()
+      void allPokemonQuery.refetch()
+      void pokemonQuery.refetch()
     },
-    statSortLoading:
-      (sort === 'height' || sort === 'weight' || sort === 'statTotal') &&
-      statSortQuery.isLoading,
+    statSortLoading: waitingOnStatSort,
     statSortNote:
-      (sort === 'height' || sort === 'weight' || sort === 'statTotal') && !canUseStatSort
+      isStatSort && !canUseStatSort
         ? 'Apply a type or generation filter to sort by stats.'
         : null
   }
